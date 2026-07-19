@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tibil Bot MultiDevice</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap');
+
+  :root{
+    --bg:#090a10;
+    --card:#12141d;
+    --card-hi:#171a26;
+    --border:#242838;
+    --border-hi:#33384d;
+    --text:#eef0f7;
+    --muted:#868ea6;
+    --violet:#7c5cff;
+    --cyan:#22d3ee;
+    --grad: linear-gradient(120deg, var(--violet), var(--cyan));
+    --accent-soft:#7c5cff1c;
+    --ok:#34e5b3;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(600px 300px at 15% -5%, #7c5cff26, transparent 60%),
+      radial-gradient(500px 260px at 100% 10%, #22d3ee1f, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:480px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:26px;}
+  .status-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:5px 12px 5px 10px;
+    border-radius:999px;
+    font-size:11px;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+  .status-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--ok);
+    box-shadow:0 0 0 0 rgba(52,229,179,.6);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(52,229,179,.55);}
+    70%{box-shadow:0 0 0 7px rgba(52,229,179,0);}
+    100%{box-shadow:0 0 0 0 rgba(52,229,179,0);}
+  }
+  header h1{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:24px;
+    font-weight:800;
+    margin:0 0 6px;
+    letter-spacing:-.01em;
+    background:var(--grad);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{color:var(--muted);font-size:13px;margin:0;}
+
+  .card{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:0 8px 24px -12px rgba(0,0,0,.5);
+  }
+  .card-head{display:flex;align-items:center;gap:9px;margin-bottom:13px;}
+  .step-num{
+    width:20px;height:20px;flex:none;
+    border-radius:6px;
+    background:var(--grad);
+    color:#0a0b12;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .card h2{
+    font-size:12.5px;margin:0;color:var(--muted);font-weight:600;
+    letter-spacing:.04em;text-transform:uppercase;
+  }
+
+  .options{display:flex;flex-direction:column;gap:8px;}
+  .opt{
+    display:flex;justify-content:space-between;align-items:center;
+    border:1px solid var(--border);
+    background:var(--card-hi);
+    border-radius:12px;
+    padding:12px 14px;
+    cursor:pointer;
+    transition:.15s ease;
+  }
+  .opt:hover{border-color:var(--border-hi);transform:translateY(-1px);}
+  .opt.selected{
+    border-color:var(--violet);
+    background:var(--accent-soft);
+    box-shadow:0 0 0 1px var(--violet) inset;
+  }
+  .opt input{accent-color:var(--violet);width:16px;height:16px;}
+  .opt-label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;}
+  .opt-icon{font-size:16px;line-height:1;}
+  .opt-price{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;color:var(--muted);font-weight:600;
+  }
+  .opt.selected .opt-price{color:var(--cyan);}
+
+  input[type=text]{
+    width:100%;
+    background:#0b0c13;
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:10px;
+    padding:12px 13px;
+    font-size:14px;
+    outline:none;
+    transition:.15s;
+  }
+  input[type=text]:focus{border-color:var(--violet);box-shadow:0 0 0 3px var(--accent-soft);}
+  input[type=text]::placeholder{color:#565d72;}
+  label.field-label{font-size:12px;color:var(--muted);display:block;margin-bottom:7px;}
+
+  .summary-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--muted);}
+  .summary-row b{color:var(--text);font-weight:600;}
+  .total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--border);margin-top:9px;padding-top:12px;}
+  .total span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+  .total b{font-family:'JetBrains Mono',monospace;font-size:22px;color:var(--ok);}
+
+  #qrisBox{display:none;text-align:center;}
+  #qrisBox .qris-frame{
+    padding:14px;
+    border-radius:16px;
+    background:var(--grad);
+    display:inline-block;
+    margin:4px auto 12px;
+  }
+  #qrisBox img{
+    width:220px;height:220px;object-fit:cover;
+    border-radius:10px;
+    display:block;
+    background:#fff;
+  }
+  .qris-hint{font-size:12px;color:var(--muted);line-height:1.55;}
+
+  .upload-box{
+    border:1.5px dashed var(--border-hi);
+    border-radius:12px;
+    padding:18px;
+    text-align:center;
+    cursor:pointer;
+    font-size:13px;
+    color:var(--muted);
+    transition:.15s;
+  }
+  .upload-box:hover{border-color:var(--violet);color:var(--text);}
+  .upload-box.has-file{border-color:var(--ok);color:var(--ok);background:#34e5b30d;}
+  #proofPreview{max-width:100%;border-radius:10px;margin-top:12px;display:none;border:1px solid var(--border);}
+
+  button.cta{
+    width:100%;
+    background:var(--grad);
+    color:#0a0b12;
+    border:none;
+    padding:15px;
+    border-radius:12px;
+    font-size:15px;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:6px;
+    transition:.15s;
+  }
+  button.cta:disabled{background:#1c1f2b;color:var(--muted);cursor:not-allowed;}
+  button.cta:not(:disabled):hover{filter:brightness(1.07);transform:translateY(-1px);}
+  button.cta:not(:disabled):active{transform:scale(.98);}
+
+  .note{font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6;}
+  .note b{color:#a9afc4;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="status-chip"><span class="status-dot"></span> Bot Online &middot; Order Otomatis</span>
+    <h1>Tibil Bot MultiDevice</h1>
+    <p>Pilih layanan, pilih durasi, bayar via QRIS, kirim bukti.</p>
+  </header>
+
+  <div class="card">
+    <div class="card-head"><span class="step-num">1</span><h2>Pilih Layanan</h2></div>
+    <div class="options" id="serviceOptions"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="step-num">2</span><h2>Pilih Durasi</h2></div>
+    <div class="options" id="durationOptions"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="step-num">3</span><h2>Data Kamu</h2></div>
+    <label class="field-label">Nama / Username</label>
+    <input type="text" id="buyerName" placeholder="Contoh: Budi">
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="step-num">&#9733;</span><h2>Ringkasan</h2></div>
+    <div class="summary-row"><span>Layanan</span><b id="sumService">-</b></div>
+    <div class="summary-row"><span>Durasi</span><b id="sumDuration">-</b></div>
+    <div class="total"><span>Total Bayar</span><b id="sumTotal">Rp0</b></div>
+  </div>
+
+  <div class="card" id="qrisBox">
+    <div class="card-head"><span class="step-num">4</span><h2>Bayar via QRIS</h2></div>
+    <!-- 👉 GANTI GAMBAR QRIS: taruh file gambar QRIS-mu di folder yang sama
+         dengan nama persis "qris.png" (atau ubah src di bawah ini ke nama filemu) -->
+    <div class="qris-frame">
+      <img src="qris.png" alt="QRIS Pembayaran" onerror="this.src='https://raw.githubusercontent.com/ZrooPro/SaveDat1/main/uploads/20260719_143203_959_i6xca237.jpg'">
+    </div>
+    <p class="qris-hint">Scan QRIS di atas sesuai total yang tertera, lalu screenshot bukti pembayaran dan upload di bawah.</p>
+  </div>
+
+  <div class="card" id="proofCard" style="display:none;">
+    <div class="card-head"><span class="step-num">5</span><h2>Upload Bukti Pembayaran</h2></div>
+    <div class="upload-box" id="uploadBox" onclick="document.getElementById('proofInput').click()">
+      Tap untuk pilih screenshot bukti bayar
+    </div>
+    <input type="file" id="proofInput" accept="image/*" style="display:none">
+    <img id="proofPreview">
+  </div>
+
+  <button class="cta" id="submitBtn" disabled>Lengkapi form dulu</button>
+
+  <p class="note">
+    Menekan tombol di atas akan membuka WhatsApp ke developer dengan teks order otomatis.
+    File bukti pembayaran <b>tidak</b> bisa terkirim otomatis lewat link WhatsApp —
+    lampirkan gambar yang sudah kamu pilih tadi secara manual di chat yang terbuka.
+  </p>
+
+</div>
+
+<script>
+/* ================= KONFIGURASI (edit di sini) ================= */
+// 👉 GANTI NOMOR WA OWNER/DEVELOPER DI SINI (format 62xxxx, tanpa tanda +)
+const WHATSAPP_NUMBER = "6285137720516";
+
+const SERVICES = [
+  { id: "premium", label: "Akses Premium", icon: "⚡" },
+  { id: "vvip",    label: "Akses VVIP",    icon: "👑" },
+  { id: "sewabot", label: "Sewa Bot",      icon: "🤖" },
+  { id: "owner",   label: "Akses Owner",   icon: "🔑" },
+];
+
+const DURATIONS = [
+  { id: "1w",  label: "1 Minggu"  },
+  { id: "1m",  label: "1 Bulan"   },
+  { id: "2m",  label: "2 Bulan"   },
+  { id: "perm",label: "Permanent" },
+];
+
+// tabel harga eksak: [service][duration]
+const PRICE_TABLE = {
+  premium: { "1w": 20000, "1m": 25000, "2m": 35000, "perm": 60000 },
+  vvip:    { "1w": 15000, "1m": 30000, "2m": 35000, "perm": 55000 },
+  sewabot: { "1w": 10000, "1m": 15000, "2m": 25000, "perm": 35000 },
+  // owner: harga flat, sama untuk semua durasi
+  owner:   { "1w": 100000, "1m": 100000, "2m": 100000, "perm": 100000 },
+};
+/* ================================================================ */
+
+let state = { service: null, duration: null, proofFile: null };
+
+function rupiah(n){
+  return "Rp" + n.toLocaleString("id-ID");
+}
+
+function renderOptions(containerId, items, groupName, onPick){
+  const el = document.getElementById(containerId);
+  el.innerHTML = "";
+  items.forEach(item => {
+    const row = document.createElement("label");
+    row.className = "opt";
+    row.dataset.id = item.id;
+    row.innerHTML = `
+      <span class="opt-label">
+        <input type="radio" name="${groupName}" value="${item.id}">
+        ${item.icon ? `<span class="opt-icon">${item.icon}</span>` : ""}
+        ${item.label}
+      </span>
+      <span class="opt-price" data-price></span>
+    `;
+    row.addEventListener("click", () => onPick(item.id));
+    el.appendChild(row);
+  });
+}
+
+function priceForService(serviceId, durationId){
+  if(!serviceId || !durationId) return 0;
+  return PRICE_TABLE[serviceId][durationId];
+}
+
+function updateServicePrices(){
+  document.querySelectorAll('#serviceOptions .opt').forEach(row => {
+    const sid = row.dataset.id;
+    if(state.duration){
+      row.querySelector('[data-price]').textContent = rupiah(priceForService(sid, state.duration));
+    }else{
+      row.querySelector('[data-price]').textContent = "mulai " + rupiah(Math.min(...Object.values(PRICE_TABLE[sid])));
+    }
+  });
+}
+
+function pickService(id){
+  state.service = id;
+  document.querySelectorAll('#serviceOptions .opt').forEach(r => {
+    r.classList.toggle('selected', r.dataset.id === id);
+    r.querySelector('input').checked = (r.dataset.id === id);
+  });
+  updateServicePrices();
+  updateSummary();
+}
+
+function pickDuration(id){
+  state.duration = id;
+  document.querySelectorAll('#durationOptions .opt').forEach(r => {
+    r.classList.toggle('selected', r.dataset.id === id);
+    r.querySelector('input').checked = (r.dataset.id === id);
+  });
+  updateServicePrices();
+  updateSummary();
+}
+
+function updateSummary(){
+  const svc = SERVICES.find(s => s.id === state.service);
+  const dur = DURATIONS.find(d => d.id === state.duration);
+  document.getElementById('sumService').textContent = svc ? svc.label : "-";
+  document.getElementById('sumDuration').textContent = dur ? dur.label : "-";
+  const total = priceForService(state.service, state.duration);
+  document.getElementById('sumTotal').textContent = rupiah(total);
+
+  const qrisBox = document.getElementById('qrisBox');
+  const proofCard = document.getElementById('proofCard');
+  const ready = state.service && state.duration;
+  qrisBox.style.display = ready ? 'block' : 'none';
+  proofCard.style.display = ready ? 'block' : 'none';
+
+  checkFormReady();
+}
+
+function checkFormReady(){
+  const name = document.getElementById('buyerName').value.trim();
+  const btn = document.getElementById('submitBtn');
+  const ready = state.service && state.duration && name && state.proofFile;
+  btn.disabled = !ready;
+  btn.textContent = ready ? "Kirim Order ke WhatsApp" : "Lengkapi form dulu";
+}
+
+document.getElementById('buyerName').addEventListener('input', checkFormReady);
+
+document.getElementById('proofInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  state.proofFile = file;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = document.getElementById('proofPreview');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+  document.getElementById('uploadBox').classList.add('has-file');
+  document.getElementById('uploadBox').textContent = "✓ " + file.name + " (tap untuk ganti)";
+  checkFormReady();
+});
+
+document.getElementById('submitBtn').addEventListener('click', () => {
+  const svc = SERVICES.find(s => s.id === state.service);
+  const dur = DURATIONS.find(d => d.id === state.duration);
+  const name = document.getElementById('buyerName').value.trim();
+  const total = priceForService(state.service, state.duration);
+
+  const text =
+`Halo, saya mau order bot:
+
+Nama: ${name}
+Layanan: ${svc.label}
+Durasi: ${dur.label}
+Total: ${rupiah(total)}
+
+Saya sudah bayar via QRIS, bukti pembayaran akan saya kirim setelah pesan ini.`;
+
+  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  window.open(waUrl, '_blank');
+});
+
+renderOptions('serviceOptions', SERVICES, 'service', pickService);
+renderOptions('durationOptions', DURATIONS, 'duration', pickDuration);
+updateServicePrices();
+</script>
+</body>
+</html>
